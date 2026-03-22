@@ -16,7 +16,7 @@ gem "sqlite3", ">= 2.1"
 gem "devise", "~> 4.9"
 gem "pundit", "~> 2.4"
 gem "aasm", "~> 5.5"
-gem "paper_trail", "~> 16.0"
+gem "paper_trail", "~> 17.0"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
