@@ -1,0 +1,95 @@
+<%= form_with model: @lead, class: "max-w-3xl space-y-6" do |f| %>
+  <% if @lead.errors.any? %>
+    <div class="rounded border border-red-700 bg-red-950/60 px-4 py-3 text-red-100">
+      <ul class="list-inside list-disc text-sm">
+        <% @lead.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :company, "Компания", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.text_field :company, required: true, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :lpr, "ЛПР", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.text_field :lpr, required: true, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :amount, "Сумма сделки", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.number_field :amount, step: "any", required: true, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :status, "Статус", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.select :status, lead_status_options, {}, class: crm_input_classes %>
+    </div>
+    <% if current_user.rop? %>
+      <div class="sm:col-span-2">
+        <%= f.label :responsible_id, "Ответственный МОП", class: "mb-1 block text-sm text-slate-400" %>
+        <%= f.collection_select :responsible_id, @mops, :id, :name, { prompt: "Выберите" }, class: crm_input_classes %>
+      </div>
+    <% end %>
+    <div>
+      <%= f.label :source, "Источник", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.text_field :source, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :abcd_classification, "ABCD", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.select :abcd_classification, [["", ""], %w[A A], %w[B B], %w[C C], %w[D D]], {}, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :close_probability, "Вероятность закрытия %", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.number_field :close_probability, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :next_date, "Дата следующего шага", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.date_field :next_date, class: crm_input_classes %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= f.label :next_step, "Следующий шаг", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.text_area :next_step, rows: 2, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :expected_payment_date, "Ожидаемая оплата", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.date_field :expected_payment_date, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :paid_amount, "Оплачено", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.number_field :paid_amount, step: "any", class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :actual_payment_date, "Дата оплаты", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.date_field :actual_payment_date, class: crm_input_classes %>
+    </div>
+    <div>
+      <%= f.label :failure_reason, "Причина провала", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.select :failure_reason,
+                   Lead.failure_reasons.keys.map { |k| [k, k] },
+                   { include_blank: true },
+                   class: crm_input_classes %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= f.label :bitrix_link, "Ссылка Bitrix", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.text_field :bitrix_link, class: crm_input_classes %>
+    </div>
+  </div>
+
+  <fieldset class="grid gap-2 rounded border border-slate-700 p-4 sm:grid-cols-2">
+    <legend class="px-2 text-sm text-slate-400">Флаги (MVP)</legend>
+    <% %i[kp_sent contract_signed invoice_issued presentation_sent price_agreed terms_agreed payment_terms_agreed
+          assortment_agreed rebate_agreed lpr_established security_passed license_shipped].each do |field| %>
+      <label class="flex items-center gap-2 text-sm text-slate-300">
+        <%= f.check_box field, class: "rounded border-slate-600" %>
+        <%= field.to_s.humanize %>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <div class="flex gap-3">
+    <%= f.submit "Сохранить", class: "rounded bg-yellow-500 px-4 py-2 font-medium text-slate-900 hover:bg-yellow-400" %>
+    <%= link_to "Отмена", @lead.persisted? ? lead_path(@lead) : leads_path, class: "rounded border border-slate-600 px-4 py-2 hover:bg-slate-800" %>
+  </div>
+<% end %>

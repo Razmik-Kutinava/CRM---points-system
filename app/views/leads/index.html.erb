@@ -1,0 +1,92 @@
+<% content_for :title, "Лиды" %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-semibold">Лиды</h1>
+  <%= link_to "Новый лид", new_lead_path, class: "rounded bg-yellow-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-yellow-400" %>
+</div>
+
+<%= form_with url: leads_path, method: :get, local: true, class: "mb-6 grid gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-4 sm:grid-cols-2 lg:grid-cols-4" do %>
+  <%= text_field_tag :q, params[:q], placeholder: "Поиск (от 2 симв.)", class: "rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm" %>
+  <%= select_tag :status, options_for_select([["Все статусы", ""]] + lead_status_options.map { |s| [s, s] }, params[:status]),
+                 class: "rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm" %>
+  <%= select_tag :priority,
+                 options_for_select(
+                   [["Все приоритеты", ""]] + %w[critical high medium low].map { |p| [priority_label_ru(p), p] },
+                   params[:priority]
+                 ),
+                 class: "rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm" %>
+  <% if current_user.rop? %>
+    <%= select_tag :responsible_id,
+                   options_from_collection_for_select(@mops || [], :id, :name, params[:responsible_id]),
+                   { include_blank: "Все МОПы",
+                     class: "rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm" } %>
+  <% end %>
+  <label class="flex items-center gap-2 text-sm text-slate-400">
+    <%= check_box_tag :overdue, "1", params[:overdue] == "1", class: "rounded border-slate-600" %>
+    Только просрочка next_date
+  </label>
+  <div class="flex gap-2">
+    <%= submit_tag "Применить", class: "rounded bg-slate-700 px-4 py-2 text-sm hover:bg-slate-600" %>
+    <%= link_to "Сброс", leads_path, class: "rounded border border-slate-600 px-4 py-2 text-sm hover:bg-slate-800" %>
+  </div>
+<% end %>
+
+<div class="overflow-x-auto rounded-lg border border-slate-700">
+  <table class="min-w-full divide-y divide-slate-700 text-sm">
+    <thead class="bg-slate-800 text-left text-xs uppercase text-slate-500">
+      <tr>
+        <th class="px-3 py-2">Компания</th>
+        <th class="px-3 py-2">ЛПР</th>
+        <th class="px-3 py-2">Сумма</th>
+        <th class="px-3 py-2">Статус</th>
+        <th class="px-3 py-2">Балл</th>
+        <th class="px-3 py-2">Приоритет</th>
+        <% if current_user.rop? %>
+          <th class="px-3 py-2">Ответственный</th>
+        <% end %>
+        <th class="px-3 py-2 min-w-[140px]">След. шаг</th>
+        <th class="px-3 py-2 min-w-[120px]">Дата шага</th>
+        <th class="px-3 py-2 min-w-[100px]">Оплачено</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @leads.each do |lead| %>
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-3 py-2 font-medium"><%= link_to lead.company, lead, class: "text-yellow-400 hover:underline" %></td>
+          <td class="px-3 py-2 text-slate-400"><%= lead.lpr %></td>
+          <td class="px-3 py-2"><%= number_to_currency(lead.amount, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></td>
+          <td class="px-3 py-2 text-xs text-slate-400"><%= lead.status %></td>
+          <td class="px-3 py-2 align-middle">
+            <span class="<%= score_pill_classes(lead) %>" title="Балл"><%= lead.score %></span>
+          </td>
+          <td class="px-3 py-2">
+            <span class="inline-block h-2 w-2 rounded-full <%= priority_dot_class(lead.priority) %>" title="<%= priority_label_ru(lead.priority) %>"></span>
+          </td>
+          <% if current_user.rop? %>
+            <td class="px-3 py-2 text-slate-400"><%= lead.responsible&.name %></td>
+          <% end %>
+          <td class="px-3 py-2 align-top">
+            <%= form_with model: lead, url: lead_path(lead), method: :patch, local: true, class: "space-y-1" do |f| %>
+              <%= f.text_field :next_step, class: "w-full rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs" %>
+              <%= f.submit "OK", class: "text-xs text-yellow-400 hover:underline" %>
+            <% end %>
+          </td>
+          <td class="px-3 py-2 align-top">
+            <%= form_with model: lead, url: lead_path(lead), method: :patch, local: true do |f| %>
+              <%= f.date_field :next_date, class: "w-full rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs" %>
+              <%= f.submit "OK", class: "mt-1 block text-xs text-yellow-400 hover:underline" %>
+            <% end %>
+          </td>
+          <td class="px-3 py-2 align-top">
+            <%= form_with model: lead, url: lead_path(lead), method: :patch, local: true do |f| %>
+              <%= f.number_field :paid_amount, step: "any", class: "w-full rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs" %>
+              <%= f.submit "OK", class: "mt-1 block text-xs text-yellow-400 hover:underline" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @leads.empty? %>
+        <tr><td colspan="<%= current_user.rop? ? 10 : 9 %>" class="px-3 py-6 text-center text-slate-500">Нет лидов по фильтру</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,114 @@
+<section class="mb-10 grid gap-4 sm:grid-cols-3">
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Выручка (месяц)</div>
+    <div class="mt-1 text-xl font-semibold text-yellow-400"><%= number_to_currency(@month_revenue, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></div>
+  </div>
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Активных лидов (все)</div>
+    <div class="mt-1 text-xl font-semibold text-yellow-400"><%= @active_leads_total %></div>
+  </div>
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Прогноз (оценка)</div>
+    <div class="mt-1 text-sm text-slate-300">Оптимистичный: <%= number_to_currency(@forecast_optimistic, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></div>
+    <div class="mt-1 text-sm text-slate-400">Реалистичный (~85%): <%= number_to_currency(@forecast_realistic, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></div>
+  </div>
+</section>
+
+<section class="mb-10">
+  <h2 class="mb-4 text-lg font-medium text-red-400">Требует внимания</h2>
+  <ul class="space-y-2">
+    <% @escalations.each do |lead| %>
+      <li class="rounded border border-slate-700 bg-slate-800/80 px-4 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <%= link_to lead.company, lead, class: "font-medium text-slate-100 hover:text-yellow-400" %>
+            <span class="ml-2 text-xs text-slate-500">
+              <% parts = [] %>
+              <% parts << "3+ переноса" if lead.postpone_count.to_i >= 3 %>
+              <% parts << "просрочка >7 дн." if lead.next_date.present? && lead.next_date < Date.current - 7.days %>
+              <%= parts.join(" · ") %>
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="text-sm text-slate-400"><%= lead.responsible&.name %></span>
+            <%= button_to "Взять на себя", take_lead_path(lead), method: :patch,
+                          class: "rounded border border-yellow-600 px-2 py-1 text-xs text-yellow-400 hover:bg-slate-700" %>
+            <%= link_to "Задача", new_task_path(lead_id: lead.id), class: "rounded border border-slate-600 px-2 py-1 text-xs hover:bg-slate-700" %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+    <% if @escalations.empty? %>
+      <p class="text-slate-500">Нет эскалаций по правилам</p>
+    <% end %>
+  </ul>
+</section>
+
+<section class="mb-10">
+  <h2 class="mb-4 text-lg font-medium text-slate-200">Эффективность МОПов</h2>
+  <div class="overflow-x-auto rounded-lg border border-slate-700">
+    <table class="min-w-full divide-y divide-slate-700 text-sm">
+      <thead class="bg-slate-800 text-left text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-3 py-2">МОП</th>
+          <th class="px-3 py-2">Активных</th>
+          <th class="px-3 py-2">Сумма в работе</th>
+          <th class="px-3 py-2">Ср. балл</th>
+          <th class="px-3 py-2">Просрочки %</th>
+          <th class="px-3 py-2">Без шага %</th>
+          <th class="px-3 py-2">Зона риска (сумма)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800">
+        <% @mop_rows.each do |row| %>
+          <tr class="hover:bg-slate-800/50">
+            <td class="px-3 py-2">
+              <%= link_to row[:user].name, leads_path(responsible_id: row[:user].id), class: "text-yellow-400 hover:underline" %>
+            </td>
+            <td class="px-3 py-2"><%= row[:active_count] %></td>
+            <td class="px-3 py-2"><%= number_to_currency(row[:pipeline], unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></td>
+            <td class="px-3 py-2"><%= row[:avg_score] %></td>
+            <td class="px-3 py-2">
+              <%= link_to "#{row[:overdue_pct]}%", leads_path(responsible_id: row[:user].id, overdue: "1"), class: "text-yellow-400 hover:underline" %>
+            </td>
+            <td class="px-3 py-2"><%= row[:no_step_pct] %>%</td>
+            <td class="px-3 py-2"><%= number_to_currency(row[:risk_sum], unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="mb-4 text-lg font-medium text-slate-200">Разбивка по статусам (в работе)</h2>
+  <div class="overflow-x-auto rounded-lg border border-slate-700">
+    <table class="min-w-full divide-y divide-slate-700 text-sm">
+      <thead class="bg-slate-800 text-left text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-3 py-2">Статус</th>
+          <th class="px-3 py-2">Кол-во</th>
+          <th class="px-3 py-2">Сумма</th>
+          <th class="px-3 py-2">Ожидаемая</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800">
+        <% @status_breakdown.each do |row| %>
+          <tr>
+            <td class="px-3 py-2"><%= row[:status] %></td>
+            <td class="px-3 py-2"><%= row[:count] %></td>
+            <td class="px-3 py-2"><%= number_to_currency(row[:amount], unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></td>
+            <td class="px-3 py-2"><%= number_to_currency(row[:expected], unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></td>
+          </tr>
+        <% end %>
+        <% if @status_breakdown.empty? %>
+          <tr><td colspan="4" class="px-3 py-3 text-slate-500">Нет данных</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="mt-8">
+  <%= link_to "Настройки", setting_path, class: "text-yellow-400 hover:underline" %>
+</div>

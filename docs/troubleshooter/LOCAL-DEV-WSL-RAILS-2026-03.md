@@ -81,3 +81,9 @@
 ---
 
 **Дата фиксации:** 22 марта 2026  
+
+---
+
+## См. также
+
+- Tailwind (без CDN), Devise, Turbo и 422 в консоли: [`TAILWIND-DEVISE-TURBO-2026-03.md`](TAILWIND-DEVISE-TURBO-2026-03.md)

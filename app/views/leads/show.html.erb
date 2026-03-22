@@ -1,0 +1,138 @@
+<% content_for :title, @lead.company %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-100"><%= @lead.company %></h1>
+    <p class="mt-1 text-sm text-slate-400">ЛПР: <%= @lead.lpr %> · Статус: <%= @lead.status %></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "К списку", leads_path, class: "rounded border border-slate-600 px-3 py-1.5 text-sm hover:bg-slate-800" %>
+    <%= link_to "Редактировать", edit_lead_path(@lead), class: "rounded border border-yellow-600 px-3 py-1.5 text-sm text-yellow-400 hover:bg-slate-800" %>
+    <% if policy(@lead).destroy? %>
+      <%= button_to "Удалить", lead_path(@lead), method: :delete, data: { turbo_confirm: "Удалить лид?" },
+                    class: "rounded border border-red-700 px-3 py-1.5 text-sm text-red-400 hover:bg-slate-800" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="grid gap-8 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+      <h2 class="mb-3 text-lg font-medium text-yellow-400">Данные</h2>
+      <dl class="grid gap-2 text-sm sm:grid-cols-2">
+        <dt class="text-slate-500">Сумма</dt>
+        <dd><%= number_to_currency(@lead.amount, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></dd>
+        <% if current_user.rop? %>
+          <dt class="text-slate-500">Ответственный</dt>
+          <dd><%= @lead.responsible&.name %></dd>
+        <% end %>
+        <dt class="text-slate-500">Следующий шаг</dt>
+        <dd><%= @lead.next_step.presence || "—" %></dd>
+        <dt class="text-slate-500">Дата шага</dt>
+        <dd class="<%= next_date_cell_class(@lead.next_date) %>"><%= @lead.next_date&.strftime("%d.%m.%Y") || "—" %></dd>
+        <dt class="text-slate-500">Оплачено</dt>
+        <dd><%= number_to_currency(@lead.paid_amount, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></dd>
+      </dl>
+    </section>
+
+    <section class="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+      <h2 class="mb-3 text-lg font-medium text-yellow-400">Задачи по лиду</h2>
+      <ul class="space-y-2 text-sm">
+        <% @tasks.each do |task| %>
+          <li class="flex justify-between gap-2 border-b border-slate-800 pb-2">
+            <%= link_to task.title, task_path(task), class: "text-yellow-400 hover:underline" %>
+            <span class="text-slate-500"><%= task_status_label_ru(task.status) %></span>
+          </li>
+        <% end %>
+        <% if @tasks.empty? %>
+          <li class="text-slate-500">Нет задач</li>
+        <% end %>
+      </ul>
+      <% if current_user.rop? %>
+        <%= link_to "Создать задачу", new_task_path(lead_id: @lead.id), class: "mt-3 inline-block text-sm text-yellow-400 hover:underline" %>
+      <% end %>
+    </section>
+
+    <section class="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+      <h2 class="mb-3 text-lg font-medium text-yellow-400">Лента контактов</h2>
+      <%= form_with url: lead_communication_logs_path(@lead), method: :post, local: true, class: "mb-4 grid gap-2 sm:grid-cols-2" do %>
+        <%= select_tag "communication_log[communication_type]",
+                       options_for_select([%w[Звонок call], %w[Встреча meeting], %w[Письмо email], %w[Другое other]]),
+                       class: crm_input_classes %>
+        <%= datetime_field_tag "communication_log[occurred_at]", Time.current.strftime("%Y-%m-%dT%H:%M"),
+                               class: crm_input_classes %>
+        <div class="sm:col-span-2">
+          <%= text_area_tag "communication_log[content]", nil, rows: 2, placeholder: "Комментарий",
+                            class: crm_input_classes %>
+        </div>
+        <%= submit_tag "Добавить запись", class: "rounded bg-yellow-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-yellow-400" %>
+      <% end %>
+      <ul class="space-y-2 text-sm text-slate-300">
+        <% @communication_logs.each do |log| %>
+          <li class="border-b border-slate-800 pb-2">
+            <span class="text-xs text-slate-500"><%= log.occurred_at&.strftime("%d.%m.%Y %H:%M") || log.created_at.strftime("%d.%m.%Y") %></span>
+            · <%= log.communication_type %> · <%= log.user&.name %>
+            <% if log.content.present? %>
+              <div class="mt-1 text-slate-400"><%= log.content %></div>
+            <% end %>
+          </li>
+        <% end %>
+        <% if @communication_logs.empty? %>
+          <li class="text-slate-500">Пока пусто</li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+
+  <div class="space-y-6">
+    <%= render "application/score_hero", score: @lead.score, priority: @lead.priority %>
+
+    <section class="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+      <h2 class="mb-3 text-lg font-medium text-yellow-400">История изменений</h2>
+      <div class="max-h-96 overflow-y-auto text-xs">
+        <table class="w-full text-left">
+          <thead class="text-slate-500">
+            <tr>
+              <th class="pb-2 pr-2">Когда</th>
+              <th class="pb-2 pr-2">Событие</th>
+              <th class="pb-2">Кто</th>
+            </tr>
+          </thead>
+          <tbody class="text-slate-400">
+            <% @versions.each do |v| %>
+              <tr class="align-top border-t border-slate-800">
+                <td class="py-2 pr-2 whitespace-nowrap"><%= l v.created_at, format: :short %></td>
+                <td class="py-2 pr-2"><%= v.event %></td>
+                <td class="py-2"><%= User.find_by(id: v.whodunnit)&.name || v.whodunnit %></td>
+              </tr>
+              <% if v.changeset.present? %>
+                <tr>
+                  <td colspan="3" class="pb-2 text-slate-500">
+                    <%= v.changeset.keys.map { |k| lead_version_field_label_ru(k) }.join(", ") %>
+                  </td>
+                </tr>
+              <% end %>
+            <% end %>
+            <% if @versions.empty? %>
+              <tr><td colspan="3" class="py-2 text-slate-500">Нет версий</td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+      <h2 class="mb-3 text-lg font-medium text-yellow-400">Переносы дат</h2>
+      <ul class="space-y-2 text-xs text-slate-400">
+        <% @postpone_histories.each do |ph| %>
+          <li>
+            <%= ph.old_date %> → <%= ph.new_date %>
+            <% if ph.reason.present? %> — <%= ph.reason %><% end %>
+          </li>
+        <% end %>
+        <% if @postpone_histories.empty? %>
+          <li class="text-slate-500">Нет записей</li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+</div>

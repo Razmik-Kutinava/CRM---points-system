@@ -1,0 +1,23 @@
+<% content_for :title, @task.title %>
+<div class="mb-6 flex flex-wrap justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @task.title %></h1>
+    <p class="mt-1 text-sm text-slate-400">Статус: <%= task_status_label_ru(@task.status) %></p>
+  </div>
+  <div class="flex gap-2">
+    <%= link_to "К списку", tasks_path, class: "rounded border border-slate-600 px-3 py-1.5 text-sm hover:bg-slate-800" %>
+    <% if policy(@task).update? %>
+      <%= link_to "Редактировать", edit_task_path(@task), class: "rounded border border-yellow-600 px-3 py-1.5 text-sm text-yellow-400" %>
+    <% end %>
+  </div>
+</div>
+<dl class="max-w-xl space-y-2 text-sm">
+  <dt class="text-slate-500">Описание</dt>
+  <dd><%= @task.description.presence || "—" %></dd>
+  <dt class="text-slate-500">Исполнитель</dt>
+  <dd><%= @task.assigned_to&.name %></dd>
+  <dt class="text-slate-500">Лид</dt>
+  <dd><%= @task.lead ? link_to(@task.lead.company, lead_path(@task.lead), class: "text-yellow-400 hover:underline") : "—" %></dd>
+  <dt class="text-slate-500">Дедлайн</dt>
+  <dd><%= @task.deadline&.strftime("%d.%m.%Y") || "—" %></dd>
+</dl>

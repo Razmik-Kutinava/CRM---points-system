@@ -20,6 +20,11 @@ class Lead < ApplicationRecord
   has_many :communication_logs, dependent: :destroy
   has_many :notifications, dependent: :destroy
 
+  # Лиды в работе (не закрытые сделки) — для метрик дашборда и списков.
+  CLOSED_STATUSES = %w[Провал Счет оплачен Отгружено].freeze
+
+  scope :active_pipeline, -> { where.not(status: CLOSED_STATUSES) }
+
   enum :failure_reason, {
     price: "price",
     terms: "terms",

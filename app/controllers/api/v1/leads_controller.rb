@@ -3,6 +3,8 @@
 module Api
   module V1
     class LeadsController < BaseController
+      include LeadPermittedParams
+
       before_action :set_lead, only: %i[show update destroy]
 
       def index
@@ -18,6 +20,7 @@ module Api
 
       def create
         @lead = Lead.new(lead_params)
+        @lead.responsible_id = current_user.id if current_user.mop?
         authorize @lead
         if @lead.save
           render json: @lead, status: :created
@@ -44,11 +47,12 @@ module Api
       private
 
       def set_lead
-        @lead = Lead.find(params[:id])
+        @lead = policy_scope(Lead).find(params[:id])
       end
 
       def lead_params
-        permit_record(Lead, :lead)
+        raw = permit_record(Lead, :lead)
+        filter_lead_params_for_role(raw)
       end
     end
   end

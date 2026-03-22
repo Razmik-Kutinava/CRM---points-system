@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# Синглтон настроек (веса после миграций — вложенный JSON, см. RestructureSettingsWeightsToNested).
+# Синглтон настроек (веса — вложенный JSON после миграций).
 Setting.instance
 
+# --- Учётные записи для локальной работы (пароль: password123) ---
 rop = User.find_or_initialize_by(email: "rop@example.local")
 if rop.new_record?
   rop.assign_attributes(
@@ -26,3 +27,8 @@ end
   )
   u.save!
 end
+
+# --- Очистка старых демо-данных из прошлых версий сидов (не трогает ваши лиды) ---
+Lead.where("company LIKE ?", "Демо «Софт»%").destroy_all
+Task.where("title ILIKE ?", "%(демо)%").destroy_all
+Notification.where("title ILIKE ?", "%демо%").destroy_all

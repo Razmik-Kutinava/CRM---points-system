@@ -1,0 +1,15 @@
+<% content_for :title, "Дашборд" %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-semibold text-slate-100">Дашборд</h1>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "Все лиды", leads_path, class: "rounded border border-slate-600 px-3 py-1.5 text-sm hover:bg-slate-800" %>
+    <%= link_to "Новый лид", new_lead_path, class: "rounded bg-yellow-500 px-3 py-1.5 text-sm font-medium text-slate-900 hover:bg-yellow-400" %>
+    <%= link_to "Задачи", tasks_path, class: "rounded border border-slate-600 px-3 py-1.5 text-sm hover:bg-slate-800" %>
+  </div>
+</div>
+
+<% if current_user.rop? %>
+  <%= render "dashboard/rop" %>
+<% else %>
+  <%= render "dashboard/mop" %>
+<% end %>

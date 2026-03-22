@@ -1,0 +1,106 @@
+<% content_for :title, "Настройки" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-preview">
+<% end %>
+
+<div class="mx-auto max-w-5xl">
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-slate-100">Настройки CRM</h1>
+    <p class="mt-2 text-sm text-slate-400">Веса скоринга, SLA, вероятности по статусам и уведомления. Изменения сохраняются в базе (синглтон <code class="rounded bg-slate-800 px-1 text-xs">settings</code>).</p>
+  </div>
+
+  <%= form_with url: setting_path, method: :patch, id: "settings-form",
+                html: {
+                  class: "space-y-8",
+                  data: { turbo: false },
+                  autocomplete: "off"
+                } do %>
+
+    <%# Веса %>
+    <section class="rounded-xl border border-slate-700 bg-slate-800/40 shadow-lg shadow-black/20">
+      <div class="border-b border-slate-700 px-5 py-4">
+        <h2 class="text-lg font-medium text-yellow-400">Веса скоринга</h2>
+        <p class="mt-1 text-xs text-slate-500">Числовые коэффициенты для расчёта приоритета и баллов (см. SCORING_SPEC).</p>
+      </div>
+      <div class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <% SettingsHelper::WEIGHT_FIELDS.each do |key, label| %>
+          <div>
+            <%= label_tag "setting_weights_#{key}", label, class: "mb-1 block text-xs font-medium text-slate-400" %>
+            <%= number_field_tag "setting[weights][#{key}]", setting_weight_value(@setting, key),
+                                 step: :any,
+                                 class: "#{crm_input_classes} text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <%# SLA %>
+    <section class="rounded-xl border border-slate-700 bg-slate-800/40 shadow-lg shadow-black/20">
+      <div class="border-b border-slate-700 px-5 py-4">
+        <h2 class="text-lg font-medium text-yellow-400">Правила SLA</h2>
+        <p class="mt-1 text-xs text-slate-500">Пороги дней и переносов до эскалации.</p>
+      </div>
+      <div class="grid gap-4 p-5 sm:grid-cols-2">
+        <% SettingsHelper::SLA_FIELDS.each do |key, label| %>
+          <div>
+            <%= label_tag "setting_sla_#{key}", label, class: "mb-1 block text-xs font-medium text-slate-400" %>
+            <%= number_field_tag "setting[sla_rules][#{key}]", setting_sla_value(@setting, key),
+                                 min: 0,
+                                 class: "#{crm_input_classes} text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <%# Вероятности по статусам %>
+    <section class="rounded-xl border border-slate-700 bg-slate-800/40 shadow-lg shadow-black/20">
+      <div class="border-b border-slate-700 px-5 py-4">
+        <h2 class="text-lg font-medium text-yellow-400">Вероятность закрытия по статусу (%)</h2>
+        <p class="mt-1 text-xs text-slate-500">Используется в прогнозах и расчётах pipeline.</p>
+      </div>
+      <div class="grid gap-4 p-5 sm:grid-cols-2">
+        <% SettingsHelper::CLOSE_PROBABILITY_LABELS.each do |key, label| %>
+          <div>
+            <%= label_tag "setting_cp_#{key.parameterize}", label, class: "mb-1 block text-xs font-medium text-slate-400" %>
+            <%= number_field_tag "setting[close_probabilities][#{key}]", setting_close_prob_value(@setting, key),
+                                 min: 0, max: 100,
+                                 class: "#{crm_input_classes} text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <%# Уведомления %>
+    <section class="rounded-xl border border-slate-700 bg-slate-800/40 shadow-lg shadow-black/20">
+      <div class="border-b border-slate-700 px-5 py-4">
+        <h2 class="text-lg font-medium text-yellow-400">Уведомления</h2>
+        <p class="mt-1 text-xs text-slate-500">Какие дайджесты и эскалации включены.</p>
+      </div>
+      <div class="space-y-3 p-5">
+        <% SettingsHelper::NOTIFICATION_FIELDS.each do |key, label| %>
+          <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-700/80 bg-slate-900/50 px-4 py-3 hover:border-slate-600">
+            <%= hidden_field_tag "setting[notification_settings][#{key}]", "0" %>
+            <%= check_box_tag "setting[notification_settings][#{key}]", "1", setting_notification_value(@setting, key),
+                              class: "h-4 w-4 rounded border-slate-600 bg-slate-900 text-yellow-500 focus:ring-yellow-500" %>
+            <span class="text-sm text-slate-200"><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+    </section>
+
+    <%# Cross-sell — только заглушка, данные не теряем %>
+    <section class="rounded-xl border border-dashed border-slate-600 bg-slate-900/30 px-5 py-4">
+      <p class="text-xs text-slate-500">
+        Правила cross-sell хранятся в JSON (<code class="text-slate-400">cross_sell_rules</code>) и при сохранении этой формы
+        <strong class="text-slate-400">не затираются</strong>. Редактор для них можно добавить отдельно при необходимости.
+      </p>
+    </section>
+
+    <div class="flex items-center gap-4 pb-8">
+      <%= submit_tag "Сохранить настройки",
+                     class: "rounded-lg bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-slate-900 shadow hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 focus:ring-offset-slate-900",
+                     data: { disable_with: "Сохранение…" } %>
+      <%= link_to "Отмена", dashboard_path, class: "text-sm text-slate-400 hover:text-slate-200" %>
+    </div>
+  <% end %>
+</div>

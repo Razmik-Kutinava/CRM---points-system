@@ -1,0 +1,29 @@
+<% content_for :title, "Вход" %>
+<div class="mx-auto max-w-md rounded-lg border border-slate-700 bg-slate-800 p-8 shadow-xl">
+  <h1 class="mb-6 text-center text-2xl font-semibold text-yellow-400">Вход в CRM</h1>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name),
+               html: { class: "space-y-4", data: { turbo: false } }) do |f| %>
+    <div>
+      <%= f.label :email, "Email", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                        class: "w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-slate-100 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500" %>
+    </div>
+    <div>
+      <%= f.label :password, "Пароль", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.password_field :password, autocomplete: "current-password",
+                           class: "w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-slate-100 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500" %>
+    </div>
+    <% if devise_mapping.rememberable? %>
+      <div class="flex items-center gap-2">
+        <%= f.check_box :remember_me, class: "rounded border-slate-600 bg-slate-900" %>
+        <%= f.label :remember_me, "Запомнить меня", class: "text-sm text-slate-400" %>
+      </div>
+    <% end %>
+    <div>
+      <%= f.submit "Войти", class: "w-full rounded bg-yellow-500 px-4 py-2 font-medium text-slate-900 hover:bg-yellow-400" %>
+    </div>
+  <% end %>
+  <div class="mt-4 text-center text-sm text-slate-400">
+    <%= link_to "Забыли пароль?", new_password_path(resource_name), class: "text-yellow-400 hover:underline" %>
+  </div>
+</div>

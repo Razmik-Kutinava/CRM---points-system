@@ -18,7 +18,7 @@
 - **Authentication:** Devise
 - **Authorization:** Pundit
 - **Background Jobs:** не используются в MVP v1.0 (пересчёты синхронные; Sidekiq — возможно после v1)
-- **Deployment:** Docker (по чеклисту MVP)
+- **Deployment:** Docker; продакшен — см. [docs/deploy/RENDER.md](docs/deploy/RENDER.md), Blueprint `render.yaml`
 
 Полный разбор документов и кода: [docs/product/DOCUMENTATION-CONSISTENCY-ANALYSIS.md](docs/product/DOCUMENTATION-CONSISTENCY-ANALYSIS.md).
 
@@ -54,6 +54,10 @@ bin/rails db:seed
 # Запустить сервер (не используйте голый `rails s` в WSL — см. docs/troubleshooter/WSL-RUBY-RBENV.md)
 bin/rails server
 ```
+
+## Деплой на Render
+
+Кратко: [docs/deploy/RENDER.md](docs/deploy/RENDER.md). В репозитории — `render.yaml` (Blueprint) и `Dockerfile` с сборкой Tailwind перед `assets:precompile`. Нужны переменные **`RAILS_MASTER_KEY`** и **`DATABASE_URL`** (или связанная БД в Render).
 
 ## Структура базы данных
 

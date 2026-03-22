@@ -1,0 +1,110 @@
+<section class="mb-10">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h2 class="text-lg font-medium text-yellow-400">Горячие лиды</h2>
+      <p class="mt-1 text-xs text-slate-500">Топ‑3 по баллу — <span class="text-slate-400">1‑е место слева, далее по убыванию</span></p>
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <% @top_leads.each_with_index do |lead, i| %>
+      <% rank = i + 1 %>
+      <%= link_to lead, class: "#{score_hot_lead_card_classes(rank)} group" do %>
+        <div class="flex items-start justify-between gap-2">
+          <span class="min-w-0 flex-1 font-medium leading-snug text-slate-100 group-hover:text-amber-50"><%= lead.company %></span>
+          <span class="shrink-0 <%= score_hot_lead_rank_badge_classes(rank) %>" title="Место в топе"><%= rank %></span>
+        </div>
+        <div class="mt-2 text-sm text-slate-400"><%= number_to_currency(lead.amount, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></div>
+        <div class="mt-3 flex items-end justify-between gap-2 border-t border-white/5 pt-3">
+          <div>
+            <p class="text-[10px] font-medium uppercase tracking-wider text-slate-500">Балл</p>
+            <p class="<%= score_hot_lead_value_classes(rank) %>"><%= lead.score %></p>
+          </div>
+          <span class="mb-0.5 inline-flex items-center gap-1.5 text-[10px] text-slate-500" title="Приоритет">
+            <span class="h-1.5 w-1.5 rounded-full <%= priority_dot_class(lead.priority) %>"></span>
+            <%= priority_label_ru(lead.priority) %>
+          </span>
+        </div>
+        <div class="mt-2 text-xs text-slate-500 line-clamp-2"><%= lead.next_step.presence || "—" %></div>
+        <div class="mt-1 text-xs <%= next_date_cell_class(lead.next_date) %>">
+          <%= lead.next_date&.strftime("%d.%m.%Y") || "нет даты" %>
+        </div>
+      <% end %>
+    <% end %>
+    <% if @top_leads.empty? %>
+      <p class="text-slate-500">Нет лидов</p>
+    <% end %>
+  </div>
+</section>
+
+<section class="mb-10">
+  <h2 class="mb-4 text-lg font-medium text-red-400">Критическая зона</h2>
+  <ul class="space-y-2">
+    <% @critical_leads.each do |lead| %>
+      <li class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-700 bg-slate-800/80 px-4 py-2">
+        <div>
+          <%= link_to lead.company, lead, class: "font-medium text-slate-100 hover:text-yellow-400" %>
+          <span class="ml-2 text-xs text-slate-500">
+            <% if lead.next_date.present? && lead.next_date < Date.current - 7.days %>
+              просрочка &gt;7 дн.
+            <% elsif lead.score.to_i < 30 %>
+              низкий балл
+            <% end %>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="<%= score_pill_classes(lead) %>"><%= lead.score %></span>
+          <span class="text-sm text-slate-400"><%= number_to_currency(lead.amount, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></span>
+        </div>
+      </li>
+    <% end %>
+    <% if @critical_leads.empty? %>
+      <p class="text-slate-500">Пока пусто</p>
+    <% end %>
+  </ul>
+</section>
+
+<section class="mb-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Активных лидов</div>
+    <div class="mt-1 text-2xl font-semibold text-yellow-400"><%= @active_count %></div>
+  </div>
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Сумма в работе</div>
+    <div class="mt-1 text-2xl font-semibold text-yellow-400"><%= number_to_currency(@pipeline_sum, unit: "₽", separator: ",", delimiter: " ", format: "%n %u") %></div>
+  </div>
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Средний балл</div>
+    <div class="mt-1 text-2xl font-semibold tabular-nums text-amber-200"><%= @avg_score %></div>
+  </div>
+  <div class="rounded-lg border border-slate-700 bg-slate-800 p-4">
+    <div class="text-xs uppercase text-slate-500">Просрочка, %</div>
+    <div class="mt-1 text-2xl font-semibold text-yellow-400"><%= @overdue_pct %>%</div>
+  </div>
+</section>
+
+<section>
+  <h2 class="mb-4 text-lg font-medium text-slate-200">Последние задачи</h2>
+  <div class="overflow-x-auto rounded-lg border border-slate-700">
+    <table class="min-w-full divide-y divide-slate-700 text-sm">
+      <thead class="bg-slate-800 text-left text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-4 py-2">Название</th>
+          <th class="px-4 py-2">Дедлайн</th>
+          <th class="px-4 py-2">Статус</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800">
+        <% @recent_tasks.each do |task| %>
+          <tr class="hover:bg-slate-800/50">
+            <td class="px-4 py-2"><%= link_to task.title, task_path(task), class: "text-yellow-400 hover:underline" %></td>
+            <td class="px-4 py-2 text-slate-400"><%= task.deadline&.strftime("%d.%m.%Y") || "—" %></td>
+            <td class="px-4 py-2"><%= task_status_label_ru(task.status) %></td>
+          </tr>
+        <% end %>
+        <% if @recent_tasks.empty? %>
+          <tr><td colspan="3" class="px-4 py-3 text-slate-500">Нет задач</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

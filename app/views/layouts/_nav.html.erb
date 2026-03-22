@@ -1,0 +1,28 @@
+<header class="border-b border-slate-700 bg-slate-950/80 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center gap-6">
+      <%= link_to root_path, class: "text-lg font-semibold text-yellow-400 hover:text-yellow-300" do %>
+        CRM
+      <% end %>
+      <%= link_to "Дашборд", dashboard_path, class: "text-sm text-slate-300 hover:text-white" %>
+      <%= link_to "Лиды", leads_path, class: "text-sm text-slate-300 hover:text-white" %>
+      <%= link_to "Задачи", tasks_path, class: "text-sm text-slate-300 hover:text-white" %>
+      <%= link_to notifications_path, class: "text-sm text-slate-300 hover:text-white" do %>
+        Уведомления
+        <% if unread_notifications_count.positive? %>
+          <span class="ml-1 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white"><%= unread_notifications_count %></span>
+        <% end %>
+      <% end %>
+      <% if current_user.rop? %>
+        <%= link_to "Настройки", setting_path,
+                    class: "text-sm text-slate-300 hover:text-white",
+                    data: { turbo_prefetch: false } %>
+      <% end %>
+    </div>
+    <div class="flex items-center gap-4 text-sm text-slate-400">
+      <span><%= current_user.name %> · <%= current_user.rop? ? "РОП" : "МОП" %></span>
+      <%= button_to "Выйти", destroy_user_session_path, method: :delete,
+                    class: "rounded border border-slate-600 px-3 py-1 text-slate-200 hover:bg-slate-800" %>
+    </div>
+  </div>
+</header>

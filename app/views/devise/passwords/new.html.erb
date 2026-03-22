@@ -1,0 +1,17 @@
+<% content_for :title, "Восстановление пароля" %>
+<div class="mx-auto max-w-md rounded-lg border border-slate-700 bg-slate-800 p-8 shadow-xl">
+  <h1 class="mb-6 text-center text-xl font-semibold text-yellow-400">Забыли пароль?</h1>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name),
+               html: { method: :post, class: "space-y-4", data: { turbo: false } }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div>
+      <%= f.label :email, "Email", class: "mb-1 block text-sm text-slate-400" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                        class: "w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-slate-100" %>
+    </div>
+    <%= f.submit "Отправить инструкции", class: "w-full rounded bg-yellow-500 px-4 py-2 font-medium text-slate-900 hover:bg-yellow-400" %>
+  <% end %>
+  <div class="mt-4 text-center text-sm">
+    <%= link_to "Назад ко входу", new_session_path(resource_name), class: "text-yellow-400 hover:underline" %>
+  </div>
+</div>

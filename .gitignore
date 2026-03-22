@@ -38,6 +38,12 @@
 
 /public/assets
 
+# Node (сборка Tailwind CSS: npm run build:css)
+/node_modules
+
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+/app/assets/builds/*
+!/app/assets/builds/.keep

@@ -3,7 +3,7 @@
 module Api
   module V1
     class TasksController < BaseController
-      before_action :set_task, only: %i[show update destroy]
+      before_action :set_task, only: %i[show update destroy complete]
 
       def index
         @tasks = policy_scope(Task)
@@ -35,6 +35,16 @@ module Api
         end
       end
 
+      def complete
+        authorize @task, :complete?
+        if @task.update(status: "completed", completed_at: Time.current,
+                        completion_comment: params[:completion_comment])
+          render json: @task
+        else
+          render json: { errors: @task.errors.full_messages }, status: :unprocessable_entity
+        end
+      end
+
       def destroy
         authorize @task
         @task.destroy!
@@ -44,7 +54,7 @@ module Api
       private
 
       def set_task
-        @task = Task.find(params[:id])
+        @task = policy_scope(Task).find(params[:id])
       end
 
       def task_params

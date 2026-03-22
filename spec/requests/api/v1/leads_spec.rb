@@ -59,7 +59,17 @@ RSpec.describe "Api::V1::Leads", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it "destroys a lead" do
+    it "forbids destroy for МОП" do
+      lead = create_lead_for(mop)
+      expect do
+        delete api_v1_lead_path(lead)
+      end.not_to change(Lead, :count)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "destroys a lead as РОП" do
+      rop = create_user(role: :rop)
+      sign_in rop, scope: :user
       lead = create_lead_for(mop)
       expect do
         delete api_v1_lead_path(lead)

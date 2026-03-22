@@ -4,7 +4,9 @@
 **Дата:** 22 марта 2026  
 **Статус:** Утверждено для тестирования бэкенда перед фронтендом  
 **Связанные документы:** `docs/product/CRM-soft-alliance-mvp-v1-scope.md`, `docs/product/SCORING_SPEC.md`, `docs/product/PERMISSIONS_MATRIX.md`, `docs/product/LEAD_LIFECYCLE.md`, `docs/product/ADR.md`  
-**Отчёты о прогонах и troubleshooting:** `docs/troubleshooter/` (например `BACKEND_TEST_RUN_REPORT.md`)
+**Сводка готовности проекта (проценты, пробелы):** [`PROJECT-READINESS.md`](./PROJECT-READINESS.md)  
+**План прогона RSpec:** [`TEST-RUN-PLAN-2026-03.md`](./TEST-RUN-PLAN-2026-03.md)  
+**Отчёты о прогонах и troubleshooting:** `docs/troubleshooter/` (например `TEST-RUN-2026-03-22.md`)
 
 ### Содержание
 

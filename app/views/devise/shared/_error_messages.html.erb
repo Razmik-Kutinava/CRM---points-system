@@ -1,0 +1,9 @@
+<% if resource.errors.any? %>
+  <div class="mb-4 rounded border border-red-700 bg-red-950/60 px-3 py-2 text-sm text-red-100">
+    <ul class="list-inside list-disc">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
