@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+# Синглтон настроек (веса после миграций — вложенный JSON, см. RestructureSettingsWeightsToNested).
+Setting.instance
+
+rop = User.find_or_initialize_by(email: "rop@example.local")
+if rop.new_record?
+  rop.assign_attributes(
+    name: "РОП (seed)",
+    password: "password123",
+    password_confirmation: "password123",
+    role: :rop
+  )
+  rop.save!
+end
+
+3.times do |i|
+  u = User.find_or_initialize_by(email: "mop#{i + 1}@example.local")
+  next unless u.new_record?
+
+  u.assign_attributes(
+    name: "МОП #{i + 1} (seed)",
+    password: "password123",
+    password_confirmation: "password123",
+    role: :mop
+  )
+  u.save!
+end

@@ -1,0 +1,75 @@
+# CRM: основная БД — PostgreSQL (см. db/migrate, db/crm_schema.sql)
+# В production вторичные БД (Solid Cache/Queue/Cable) остаются на SQLite.
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV.fetch("DATABASE_USER", "postgres") %>
+  # В production задаётся через DATABASE_URL; для dev/test см. переопределение ниже.
+  password: <%= ENV["DATABASE_PASSWORD"] %>
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+
+sqlite_default: &sqlite_default
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  primary:
+    <% if ENV["DATABASE_URL"].to_s.strip != "" %>
+    # Одна строка подключения (удобно, если пароль не «postgres» или другой порт)
+    url: <%= ENV["DATABASE_URL"] %>
+    <% else %>
+    <<: *default
+    database: crm_soft_alliance_development
+    # По умолчанию как в docker-compose.yml; иначе задайте DATABASE_PASSWORD или DATABASE_URL
+    password: <%= ENV.fetch("DATABASE_PASSWORD", "postgres") %>
+    <% end %>
+  cache:
+    <<: *sqlite_default
+    database: storage/development_cache.sqlite3
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *sqlite_default
+    database: storage/development_queue.sqlite3
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *sqlite_default
+    database: storage/development_cable.sqlite3
+    migrations_paths: db/cable_migrate
+
+test:
+  primary:
+    <<: *default
+    database: crm_soft_alliance_test
+    password: <%= ENV.fetch("DATABASE_PASSWORD", "postgres") %>
+  cache:
+    <<: *sqlite_default
+    database: storage/test_cache.sqlite3
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *sqlite_default
+    database: storage/test_queue.sqlite3
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *sqlite_default
+    database: storage/test_cable.sqlite3
+    migrations_paths: db/cable_migrate
+
+production:
+  primary:
+    <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
+  cache:
+    <<: *sqlite_default
+    database: storage/production_cache.sqlite3
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *sqlite_default
+    database: storage/production_queue.sqlite3
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *sqlite_default
+    database: storage/production_cable.sqlite3
+    migrations_paths: db/cable_migrate
