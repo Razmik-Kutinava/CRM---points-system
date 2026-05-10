@@ -13,7 +13,7 @@ gem "pg", "~> 1.5"
 gem "sqlite3", ">= 2.1"
 
 # Authentication & authorization (CRM)
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 gem "pundit", "~> 2.4"
 gem "aasm", "~> 5.5"
 gem "paper_trail", "~> 16.0"
